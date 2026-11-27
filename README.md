@@ -17,7 +17,7 @@ Ojo: en modo demo, si se borran los datos del navegador, se pierde todo. Para us
 ## Conectar la base de datos (Supabase, gratis)
 
 1. Creá una cuenta en <https://supabase.com> y un proyecto nuevo.
-2. **SQL Editor → New query**: pegá el contenido de `supabase/schema.sql` y tocá **Run**.
+2. **SQL Editor → New query**: pegá el contenido de `supabase/legacy/schema_v1.sql` y tocá **Run**.
 3. **Authentication → Users → Add user**: creá el usuario del dueño (email y contraseña).
 4. **Authentication → Sign In / Providers → Allow new users to sign up = OFF** (importante: cualquier usuario logueado ve todos los datos).
 5. **Project Settings → API**: copiá la *Project URL* y la *anon public key* y pegalas en `js/config.js`.
@@ -33,3 +33,28 @@ Repositorio → **Settings → Pages → Deploy from a branch → `main` / root*
 - Link de pago de Mercado Pago dentro del recordatorio.
 - Control de asistencia (presentes por día).
 - Recargo por pago fuera de término.
+
+## Versión 2 (en desarrollo): plataforma multi-gimnasio
+
+En la rama `refactor/saas-multitenant` hay un backend nuevo y una app nueva en `web/`. El backend
+soporta varios gimnasios aislados entre sí, sucursales, roles de empleados, planes y pases, cuotas
+separadas de los pagos (parciales, anticipados, recargos, descuentos, anulación auditada,
+comprobantes y conciliación) y control de acceso con QR.
+
+- Arquitectura y modelo de datos: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)
+- Qué está terminado y qué falta: [docs/ESTADO.md](docs/ESTADO.md)
+
+```
+npm install
+npm run dev        # app nueva en http://localhost:5173 (modo demo si no hay .env)
+npm test           # 171 tests: seguridad, cobros, accesos, migración, capa de datos e interfaz
+npm run typecheck
+npm run build      # genera dist/ para publicar como sitio estático
+```
+
+Para conectar Supabase, copiá `.env.example` a `.env` y completá la URL y la **anon key** pública.
+Las migraciones están en `supabase/migrations/` y se aplican en orden. Para importar los datos de la v1:
+`select app.import_legacy_data('email-del-dueño', 'slug-del-gimnasio');`
+
+**Todavía no apliques las migraciones en tu proyecto de producción:** la interfaz v1 sigue siendo
+la única que registra pagos hasta que esté la etapa de cobranzas.

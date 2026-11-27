@@ -194,7 +194,12 @@
   });
 
   $("#export").addEventListener("click", () => {
-    const cell = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    // Un texto que empieza con = + - @ se ejecutaría como fórmula en Excel: se antepone un apóstrofo.
+    const cell = (v) => {
+      let t = String(v == null ? "" : v);
+      if (typeof v === "string" && /^[=+\-@\t\r]/.test(t)) t = "'" + t;
+      return '"' + t.replace(/"/g, '""') + '"';
+    };
     const lines = [["Socio", "Plan", "Teléfono", "Monto", "Estado", "Fecha de pago", "Medio"].map(cell).join(";")];
     monthRows().forEach((r) => lines.push([
       r.member.name, planName(r.member), r.member.phone, r.amount, STATUS_TEXT[r.status],
